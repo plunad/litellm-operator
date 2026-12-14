@@ -33,6 +33,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	litellmv1alpha1 "github.com/PalenaAI/litellm-operator/api/v1alpha1"
 	"github.com/PalenaAI/litellm-operator/internal/litellm"
@@ -154,6 +155,15 @@ const (
 	EventReasonConfigSyncPruned          = "ConfigSyncPruned"
 	EventReasonConfigSyncRecreated       = "ConfigSyncRecreated"
 	EventReasonConfigSyncUnmanaged       = "ConfigSyncUnmanaged"
+)
+
+// ignoreStatusUpdates filters the events of a controller's own CR. Every
+// reconcile writes status.lastSyncTime, so without it each status write queues
+// the CR again, and with enough CRs that becomes a continuous loop. Annotation
+// changes still pass: config sync clears AnnotationSyncHash to force a re-sync.
+var ignoreStatusUpdates = predicate.Or(
+	predicate.GenerationChangedPredicate{},
+	predicate.AnnotationChangedPredicate{},
 )
 
 // Every controller emits Events through emitEvent below, on CRs in the user's

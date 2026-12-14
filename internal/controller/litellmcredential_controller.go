@@ -31,6 +31,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
@@ -366,7 +367,7 @@ func (r *LiteLLMCredentialReconciler) findCredentialsForSecret(ctx context.Conte
 // SetupWithManager sets up the controller with the Manager.
 func (r *LiteLLMCredentialReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&litellmv1alpha1.LiteLLMCredential{}).
+		For(&litellmv1alpha1.LiteLLMCredential{}, builder.WithPredicates(ignoreStatusUpdates)).
 		Watches(&corev1.Secret{}, handler.EnqueueRequestsFromMapFunc(r.findCredentialsForSecret)).
 		Named("litellmcredential").
 		Complete(r)

@@ -28,6 +28,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -552,7 +553,7 @@ func toMemberStatusListFromSpec(members []litellmv1alpha1.TeamMember, source str
 // SetupWithManager sets up the controller with the Manager.
 func (r *LiteLLMTeamReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&litellmv1alpha1.LiteLLMTeam{}).
+		For(&litellmv1alpha1.LiteLLMTeam{}, builder.WithPredicates(ignoreStatusUpdates)).
 		Named("litellmteam").
 		Complete(r)
 }

@@ -29,6 +29,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -261,7 +262,7 @@ func (r *LiteLLMGuardrailReconciler) handleDeletion(ctx context.Context, g *lite
 // SetupWithManager sets up the controller with the Manager.
 func (r *LiteLLMGuardrailReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&litellmv1alpha1.LiteLLMGuardrail{}).
+		For(&litellmv1alpha1.LiteLLMGuardrail{}, builder.WithPredicates(ignoreStatusUpdates)).
 		Named("litellmguardrail").
 		Complete(r)
 }

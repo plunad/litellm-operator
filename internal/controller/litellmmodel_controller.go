@@ -28,6 +28,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
@@ -487,7 +488,7 @@ func (r *LiteLLMModelReconciler) findModelsForCredential(ctx context.Context, ob
 // SetupWithManager sets up the controller with the Manager.
 func (r *LiteLLMModelReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&litellmv1alpha1.LiteLLMModel{}).
+		For(&litellmv1alpha1.LiteLLMModel{}, builder.WithPredicates(ignoreStatusUpdates)).
 		Watches(
 			&litellmv1alpha1.LiteLLMCredential{},
 			handler.EnqueueRequestsFromMapFunc(r.findModelsForCredential),

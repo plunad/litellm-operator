@@ -35,6 +35,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
@@ -503,7 +504,7 @@ func (r *LiteLLMUserReconciler) findUsersForSecret(ctx context.Context, obj clie
 // SetupWithManager sets up the controller with the Manager.
 func (r *LiteLLMUserReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&litellmv1alpha1.LiteLLMUser{}).
+		For(&litellmv1alpha1.LiteLLMUser{}, builder.WithPredicates(ignoreStatusUpdates)).
 		Watches(&corev1.Secret{}, handler.EnqueueRequestsFromMapFunc(r.findUsersForSecret)).
 		Named("litellmuser").
 		Complete(r)

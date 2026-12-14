@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Entity controllers no longer re-trigger themselves** ([#64](https://github.com/PalenaAI/litellm-operator/issues/64)). Every reconcile writes `status.lastSyncTime`, and that write queued the same CR again. With enough CRs of one kind for a full pass to take a second or more, they were reconciled continuously instead of every 5 minutes, with a constant load on the LiteLLM API. The controllers now ignore status-only updates of their own CR; spec and annotation changes, deletion and the 5-minute resync work as before. A label-only change no longer triggers an immediate reconcile.
+
 ## [0.29.0] - 2026-11-24
 
 ### Added
